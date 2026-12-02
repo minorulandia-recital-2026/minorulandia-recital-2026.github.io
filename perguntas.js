@@ -4,7 +4,7 @@
 // Não mude o "id" de uma pergunta depois que as respostas começarem a chegar.
 
 // Professores (do roteiro do recital). Para incluir ou tirar alguém, edite esta lista.
-var PROFESSORES = ["Felipe", "Gabs", "Milo", "Breno", "Matheus", "Davi", "Jeff", "Tiago", "Isabelly", "João", "Amile", "Minoru", "Outro"];
+var PROFESSORES = ["Felipe", "Gabs", "Breno", "Matheus", "Davi", "Jeff", "Tiago", "Isabelly", "João", "Amile", "Minoru"];
 
 var SIM_NAO = ["Sim", "Não"];
 var OPINIAO = "Este espaço é reservado para críticas e sugestões, com o objetivo de entregarmos sempre o melhor para sua família.";
