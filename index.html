@@ -34,17 +34,17 @@
     <div class="escolhas">
       <a class="escolha" href="#pais">
         <span class="ic" aria-hidden="true">👨‍👩‍👧</span>
-        <span class="txt"><span class="n">Sou pai, mãe ou responsável</span><span class="d" id="d-pais"></span></span>
+        <span><span class="n">Sou pai, mãe ou responsável</span><span class="d" id="d-pais"></span></span>
         <span class="seta" aria-hidden="true">›</span>
       </a>
       <a class="escolha" href="#alunos">
         <span class="ic" aria-hidden="true">🎸</span>
-        <span class="txt"><span class="n">Sou aluno e toquei no recital</span><span class="d" id="d-alunos"></span></span>
+        <span><span class="n">Sou aluno e toquei no recital</span><span class="d" id="d-alunos"></span></span>
         <span class="seta" aria-hidden="true">›</span>
       </a>
       <a class="escolha" href="#patrocinadores">
         <span class="ic" aria-hidden="true">🤝</span>
-        <span class="txt"><span class="n">Sou patrocinador</span><span class="d" id="d-patrocinadores"></span></span>
+        <span><span class="n">Sou patrocinador</span><span class="d" id="d-patrocinadores"></span></span>
         <span class="seta" aria-hidden="true">›</span>
       </a>
     </div>
@@ -238,7 +238,6 @@
   function mostrar(secao) {
     ["inicio", "formulario", "obrigado"].forEach((s) => ($(s).hidden = s !== secao));
     document.body.classList.toggle("no-form", secao !== "formulario");
-    document.querySelector(".wrap").classList.toggle("larga", secao === "inicio");
     window.scrollTo(0, 0);
   }
 
