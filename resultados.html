@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="estilo.css?v=6">
 <style>
   .login { max-width: 380px; margin: 64px auto 0; display: grid; gap: 14px; }
   .login h1 { font-size: 24px; }
@@ -121,8 +121,8 @@
   </section>
 </div>
 
-<script src="config.js?v=5"></script>
-<script src="perguntas.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="perguntas.js?v=6"></script>
 <script>
 (function () {
   const R = window.RECITAL;
@@ -165,11 +165,8 @@
     let s = 7;
     const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
     const pesos = (arr) => { const t = arr.reduce((a, b) => a + b, 0); let r = rnd() * t; for (let i = 0; i < arr.length; i++) { r -= arr[i]; if (r <= 0) return i; } return arr.length - 1; };
-    const textos = {
-      pais: { gostou: ["Ver a evolução da banda desde o ano passado", "O som estava ótimo", "Os professores tocando junto com os alunos", "A energia do 2º ato"], melhorar: ["Começar mais no horário", "Mais lugares sentados", "Ter água à venda", "Telão maior"] },
-      alunos: { mais_legal: ["Tocar com a banda toda", "O público cantando junto", "O solo de guitarra"], mudaria: ["Mais ensaios com a banda", "O retorno estava baixo", "Nada!"] },
-      patrocinadores: { contrapartidas: ["Logo na camiseta da equipe", "Stand na entrada", "Posts dedicados no Instagram"], comentarios: ["Evento muito bem organizado", "Público muito engajado"] }
-    };
+    const ex = ["Foi incrível ver a evolução de todos", "O som estava ótimo", "Poderia começar mais no horário", "Mais lugares sentados", "Senti um frio na barriga e depois muita alegria"];
+    const textos = { pais: { opiniao: ex, cansativa_porque: ex }, alunos: { opiniao: ex, sensacao: ex, satisfeito_porque: ex }, patrocinadores: { opiniao: ex, retorno_porque: ex } };
     const out = {};
     const tam = { pais: 42, alunos: 27, patrocinadores: 6 };
     FORMS.forEach((f) => {
@@ -177,12 +174,16 @@
       for (let i = 0; i < tam[f]; i++) {
         const r = { enviado_em: new Date(Date.UTC(2026, 10, 28, 20) + i * 3.6e6 * 1.7).toISOString() };
         R.formularios[f].perguntas.forEach((q) => {
-          if (q.tipo === "nota5" || q.tipo === "emoji5") r[q.id] = 1 + pesos([1, 2, 5, 14, 20]);
+          if (q.tipo === "nota05") r[q.id] = pesos([1, 1, 2, 5, 14, 20]);
+          else if (q.tipo === "nota5" || q.tipo === "emoji5") r[q.id] = 1 + pesos([1, 2, 5, 14, 20]);
           else if (q.tipo === "nps") r[q.id] = pesos([1, 0, 0, 1, 1, 2, 3, 6, 9, 10, 14]);
           else if (q.tipo === "unica") r[q.id] = q.opcoes[pesos(q.opcoes.map((_, j) => Math.max(1, 8 - j * 2)))];
           else if (q.tipo === "multipla") r[q.id] = q.opcoes.filter((_, j) => rnd() < 0.7 - j * 0.12).join("; ");
           else if (q.tipo === "texto" && textos[f][q.id] && rnd() < 0.5) r[q.id] = textos[f][q.id][Math.floor(rnd() * textos[f][q.id].length)] + " (exemplo)";
           else if (q.id === "empresa") r[q.id] = "Empresa exemplo " + (i + 1);
+          else if (q.id === "nome") r[q.id] = "Pessoa exemplo " + (i + 1);
+          else if (q.id === "aluno") r[q.id] = "Aluno exemplo " + (i + 1);
+          else if (q.id === "idade") r[q.id] = 8 + Math.floor(rnd() * 10);
         });
         out[f].push(r);
       }
@@ -207,7 +208,7 @@
   }
   function media(linhas, id) {
     const v = linhas.map((r) => r[id]).filter((x) => !vazio(x)).map(Number).filter((x) => !isNaN(x));
-    return { total: v.length, media: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, dist: [1, 2, 3, 4, 5].map((n) => v.filter((x) => x === n).length) };
+    return { total: v.length, media: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, dist: [0, 1, 2, 3, 4, 5].map((n) => v.filter((x) => x === n).length) };
   }
   function contagem(linhas, q) {
     const c = {}; q.opcoes.forEach((o) => (c[o] = 0));
@@ -241,20 +242,22 @@
 
   function painelNota(q, linhas) {
     const p = el("div", { class: "painel" });
-    p.appendChild(el("h3", null, q.titulo));
+    p.appendChild(el("h3", null, q.resumo || q.titulo));
     const m = media(linhas, q.id);
     const md = el("div", { class: "media" });
     md.appendChild(el("b", null, m.media == null ? "–" : fmt(m.media)));
     md.appendChild(el("span", null, "de 5 · " + m.total + " respostas"));
     p.appendChild(md);
-    const rot = q.tipo === "emoji5" ? q.rotulos.map((r, i) => q.emojis[i] + " " + r) : ["1 ★", "2 ★", "3 ★", "4 ★", "5 ★"];
-    p.appendChild(barras([4, 3, 2, 1, 0].map((i) => ({ rot: rot[i], n: m.dist[i] })), m.total, q.tipo === "nota5" ? "var(--gold)" : null));
+    // m.dist[0] = nota 0, m.dist[5] = nota 5
+    const notas = q.tipo === "nota05" ? [5, 4, 3, 2, 1, 0] : [5, 4, 3, 2, 1];
+    const rot = (n) => q.tipo === "emoji5" ? q.emojis[n - 1] + " " + q.rotulos[n - 1] : q.tipo === "nota05" ? "Nota " + n : n + " ★";
+    p.appendChild(barras(notas.map((n) => ({ rot: rot(n), n: m.dist[n] })), m.total, "var(--gold)"));
     return p;
   }
 
   function painelNPS(q, linhas) {
     const p = el("div", { class: "painel cheio" });
-    p.appendChild(el("h3", null, q.titulo));
+    p.appendChild(el("h3", null, q.resumo || q.titulo));
     const r = nps(linhas, q.id);
     const topo = el("div", { class: "nps-topo" });
     topo.appendChild(el("div", { class: "nps-score" }, r.score == null ? "–" : (r.score > 0 ? "+" : "") + r.score));
@@ -288,7 +291,7 @@
 
   function painelOpcoes(q, linhas) {
     const p = el("div", { class: "painel" });
-    p.appendChild(el("h3", null, q.titulo));
+    p.appendChild(el("h3", null, q.resumo || q.titulo));
     const { c, resp } = contagem(linhas, q);
     p.appendChild(el("div", { class: "sub" }, resp + " respostas" + (q.tipo === "multipla" ? " · várias escolhas por pessoa" : "")));
     let itens = Object.keys(c).map((k) => ({ rot: k, n: c[k] }));
@@ -300,14 +303,18 @@
   function painelTexto(q, linhas, f) {
     const p = el("div", { class: "painel cheio" });
     const lista = linhas.filter((r) => !vazio(r[q.id]));
-    p.appendChild(el("h3", null, q.titulo));
+    p.appendChild(el("h3", null, q.resumo || q.titulo));
     p.appendChild(el("div", { class: "sub" }, lista.length + " comentários"));
-    const quemId = f === "patrocinadores" ? "empresa" : "nome";
+    const quemDe = (r) => f === "patrocinadores"
+      ? [r.nome, r.empresa].filter((x) => !vazio(x)).join(", ")
+      : f === "pais"
+        ? [r.nome, vazio(r.aluno) ? "" : "aluno " + r.aluno, vazio(r.professor) ? "" : "prof. " + r.professor].filter((x) => !vazio(x)).join(", ")
+        : [r.nome, vazio(r.idade) ? "" : r.idade + " anos", vazio(r.professor) ? "" : "prof. " + r.professor].filter((x) => !vazio(x)).join(", ");
     if (!lista.length) { p.appendChild(el("div", { class: "vazio" }, "Ninguém escreveu aqui ainda.")); return p; }
     const box = el("div", { class: "falas" });
     lista.slice().reverse().forEach((r) => {
       const d = el("div", { class: "fala" }, String(r[q.id]));
-      const quem = [r[quemId], r.enviado_em ? new Date(r.enviado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""].filter((x) => !vazio(x)).join(" · ");
+      const quem = [quemDe(r), r.enviado_em ? new Date(r.enviado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""].filter((x) => !vazio(x)).join(" · ");
       if (quem) d.appendChild(el("div", { class: "quem" }, quem));
       box.appendChild(d);
     });
@@ -319,17 +326,19 @@
     const box = $("kpis"); box.innerHTML = "";
     const total = FORMS.reduce((a, f) => a + (dados[f] || []).length, 0);
     const pais = dados.pais || [];
-    const n = nps(pais, "nps");
-    const ng = media(pais, "nota_geral");
     const al = dados.alunos || [];
-    const qp = contagem(al, R.formularios.alunos.perguntas.find((q) => q.id === "proximo"));
     const pt = dados.patrocinadores || [];
-    const rn = contagem(pt, R.formularios.patrocinadores.perguntas.find((q) => q.id === "renovar"));
+    const np = media(pais, "nota_recital");
+    const na = media(al, "nota_recital");
+    const pq = (f, id) => R.formularios[f].perguntas.find((q) => q.id === id);
+    const pv = contagem(pt, pq("patrocinadores", "participaria"));
+    const ac = contagem(al, pq("alunos", "acolhido"));
+    const nota = (m) => m.media == null ? "–" : fmt(m.media);
     [
       ["Respostas", String(total), `${pais.length} pais · ${al.length} alunos · ${pt.length} patrocinadores`],
-      ["Nota dos pais", ng.media == null ? "–" : fmt(ng.media) + " ★", "média de 1 a 5"],
-      ["NPS dos pais", n.score == null ? "–" : (n.score > 0 ? "+" : "") + n.score, `${n.p} promotores · ${n.d} detratores`],
-      ["Querem voltar", qp.resp ? pct(qp.c["Sim!"] || 0, qp.resp) + "%" : "–", `alunos · patrocinadores: ${rn.resp ? pct(rn.c["Sim"] || 0, rn.resp) + "%" : "–"} renovam`]
+      ["Nota dos pais", nota(np), `nota do recital, de 0 a 5 · ${np.total} respostas`],
+      ["Nota dos alunos", nota(na), `nota do recital, de 0 a 5 · ${ac.resp ? pct(ac.c["Sim"] || 0, ac.resp) + "% se sentiram acolhidos" : "sem respostas"}`],
+      ["Patrocinadores que voltam", pv.resp ? pct(pv.c["Sim"] || 0, pv.resp) + "%" : "–", `participariam do próximo · ${pv.resp} respostas`]
     ].forEach(([k, v, s]) => {
       const d = el("div", { class: "kpi" });
       d.append(el("div", { class: "k" }, k), el("div", { class: "v" }, v), el("div", { class: "s" }, s));
@@ -384,10 +393,10 @@
     if (!linhas.length) { const p = el("div", { class: "painel cheio" }); p.appendChild(el("div", { class: "vazio" }, filtroProf && !$("filtro-box").hidden ? "Nenhuma resposta marcou o professor " + filtroProf + " ainda." : "Ainda não chegou nenhuma resposta deste formulário. Envie o link para o público e volte aqui.")); grade.appendChild(p); return; }
     const qs = R.formularios[f].perguntas;
     // NPS primeiro, depois notas, depois opções, depois textos
-    const ordem = { nps: 0, nota5: 1, emoji5: 1, unica: 2, multipla: 2, texto: 3 };
+    const ordem = { nps: 0, nota05: 1, nota5: 1, emoji5: 1, unica: 2, multipla: 2, texto: 3 };
     qs.filter((q) => q.tipo in ordem).sort((a, b) => ordem[a.tipo] - ordem[b.tipo]).forEach((q) => {
       if (q.tipo === "nps") grade.appendChild(painelNPS(q, linhas));
-      else if (q.tipo === "nota5" || q.tipo === "emoji5") grade.appendChild(painelNota(q, linhas));
+      else if (q.tipo === "nota05" || q.tipo === "nota5" || q.tipo === "emoji5") grade.appendChild(painelNota(q, linhas));
       else if (q.tipo === "texto") grade.appendChild(painelTexto(q, linhas, f));
       else grade.appendChild(painelOpcoes(q, linhas));
     });

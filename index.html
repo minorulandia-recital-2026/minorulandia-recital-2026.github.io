@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body class="no-form">
 <div class="wrap">
@@ -86,8 +86,8 @@
 
 </div>
 
-<script src="config.js?v=5"></script>
-<script src="perguntas.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="perguntas.js?v=6"></script>
 <script>
 (function () {
   const R = window.RECITAL;
@@ -193,6 +193,23 @@
       leg.appendChild(el("span", null, "Não indicaria"));
       leg.appendChild(el("span", null, "Indicaria com certeza"));
       card.appendChild(leg);
+    } else if (q.tipo === "nota05") {
+      const box = el("div", { class: "nps seis" });
+      for (let n = 0; n <= 5; n++) {
+        const b = el("button", { type: "button", "aria-pressed": "false", "aria-label": "Nota " + n }, String(n));
+        b.addEventListener("click", () => {
+          box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+          b.setAttribute("aria-pressed", "true");
+          marcar(q, n);
+        });
+        box.appendChild(b);
+      }
+      card.appendChild(box);
+      const rot = q.rotulos || ["0 · Muito ruim", "5 · Excelente"];
+      const leg = el("div", { class: "legenda" });
+      leg.appendChild(el("span", null, rot[0]));
+      leg.appendChild(el("span", { style: "text-align:right" }, rot[1]));
+      card.appendChild(leg);
     } else if (q.tipo === "emoji5") {
       const box = el("div", { class: "emojis" });
       q.rotulos.forEach((rot, j) => {
@@ -210,7 +227,11 @@
     } else {
       const campo = q.tipo === "texto"
         ? el("textarea", { id: "c-" + q.id, rows: "3", maxlength: "1500", placeholder: "Escreva aqui…" })
-        : el("input", { id: "c-" + q.id, type: "text", maxlength: "200" });
+        : q.campo === "tel"
+          ? el("input", { id: "c-" + q.id, type: "tel", inputmode: "tel", autocomplete: "tel", maxlength: "30", placeholder: "(00) 00000-0000" })
+          : q.campo === "numero"
+            ? el("input", { id: "c-" + q.id, type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "3" })
+            : el("input", { id: "c-" + q.id, type: "text", maxlength: "200" });
       campo.setAttribute("aria-labelledby", "t-" + q.id);
       campo.addEventListener("input", () => marcar(q, campo.value));
       card.appendChild(campo);

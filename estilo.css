@@ -156,6 +156,10 @@ body.no-form::before {
   background: var(--surface2); font-weight: 600; font-size: 14px; padding: 0; font-variant-numeric: tabular-nums;
 }
 .nps button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.nps.seis { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 420px; }
+.nps.seis button { aspect-ratio: auto; height: 48px; border-radius: 12px; font-size: 16px; }
+.legenda { gap: 16px; }
+.nps.seis + .legenda { max-width: 420px; }
 
 .emojis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .emojis button {
