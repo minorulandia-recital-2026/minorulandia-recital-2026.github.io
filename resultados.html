@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 <style>
   .login { max-width: 380px; margin: 64px auto 0; display: grid; gap: 14px; }
   .login h1 { font-size: 24px; }
@@ -69,6 +69,9 @@
 
   .barra-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
   .barra-acoes .info { color: var(--faint); font-size: 12.5px; margin-right: auto; }
+  .filtro { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .filtro select { background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: 14px; color: var(--fg); }
+  .filtro select:focus { outline: none; border-color: var(--brand); }
 
   @media (max-width: 760px) {
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -109,14 +112,17 @@
     <div class="abas" role="tablist" id="abas"></div>
     <div class="barra-acoes">
       <span class="info" id="info-aba"></span>
+      <label class="filtro" id="filtro-box" hidden>Professor
+        <select id="filtro-prof"><option value="">Todos</option></select>
+      </label>
       <button class="btn" type="button" id="btn-csv">Baixar planilha (CSV)</button>
     </div>
     <div class="grade" id="grade"></div>
   </section>
 </div>
 
-<script src="config.js?v=4"></script>
-<script src="perguntas.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="perguntas.js?v=5"></script>
 <script>
 (function () {
   const R = window.RECITAL;
@@ -342,12 +348,40 @@
     });
   }
 
+  // ---------- Filtro por professor ----------
+  let filtroProf = "";
+  const profsDe = (r) => vazio(r.professor) ? [] : String(r.professor).split(";").map((x) => x.trim()).filter(Boolean);
+  function linhasDe(f) {
+    const todas = dados[f] || [];
+    const temProf = R.formularios[f].perguntas.some((q) => q.id === "professor");
+    if (!temProf || !filtroProf) return todas;
+    return todas.filter((r) => profsDe(r).indexOf(filtroProf) !== -1);
+  }
+  function montarFiltro() {
+    const f = abaAtual;
+    const q = R.formularios[f].perguntas.find((x) => x.id === "professor");
+    $("filtro-box").hidden = !q;
+    if (!q) return;
+    const sel = $("filtro-prof");
+    const cont = {};
+    (dados[f] || []).forEach((r) => profsDe(r).forEach((p) => (cont[p] = (cont[p] || 0) + 1)));
+    sel.innerHTML = "";
+    sel.appendChild(el("option", { value: "" }, "Todos"));
+    q.opcoes.forEach((p) => {
+      const o = el("option", { value: p }, p + " (" + (cont[p] || 0) + ")");
+      sel.appendChild(o);
+    });
+    if (filtroProf && q.opcoes.indexOf(filtroProf) === -1) filtroProf = "";
+    sel.value = filtroProf;
+  }
+
   function desenharAba() {
-    const f = abaAtual, linhas = dados[f] || [];
+    const f = abaAtual, linhas = linhasDe(f);
+    montarFiltro();
     const grade = $("grade"); grade.innerHTML = "";
     const ult = linhas.map((r) => r.enviado_em).filter(Boolean).sort().pop();
-    $("info-aba").textContent = linhas.length + " respostas" + (ult ? " · última em " + new Date(ult).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
-    if (!linhas.length) { const p = el("div", { class: "painel cheio" }); p.appendChild(el("div", { class: "vazio" }, "Ainda não chegou nenhuma resposta deste formulário. Envie o link para o público e volte aqui.")); grade.appendChild(p); return; }
+    $("info-aba").textContent = linhas.length + " respostas" + (filtroProf && !$("filtro-box").hidden ? " do professor " + filtroProf : "") + (ult ? " · última em " + new Date(ult).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
+    if (!linhas.length) { const p = el("div", { class: "painel cheio" }); p.appendChild(el("div", { class: "vazio" }, filtroProf && !$("filtro-box").hidden ? "Nenhuma resposta marcou o professor " + filtroProf + " ainda." : "Ainda não chegou nenhuma resposta deste formulário. Envie o link para o público e volte aqui.")); grade.appendChild(p); return; }
     const qs = R.formularios[f].perguntas;
     // NPS primeiro, depois notas, depois opções, depois textos
     const ordem = { nps: 0, nota5: 1, emoji5: 1, unica: 2, multipla: 2, texto: 3 };
@@ -360,8 +394,8 @@
   }
 
   function baixarCSV() {
-    const f = abaAtual, linhas = dados[f] || [];
-    const cols = ["enviado_em"].concat(R.formularios[f].perguntas.map((q) => q.id));
+    const f = abaAtual, linhas = linhasDe(f);
+    const cols =["enviado_em"].concat(R.formularios[f].perguntas.map((q) => q.id));
     const cab = ["Enviado em"].concat(R.formularios[f].perguntas.map((q) => q.titulo));
     const esc = (v) => { const s = vazio(v) ? "" : String(v); return /[";\n,]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = "﻿" + [cab.map(esc).join(";")].concat(linhas.map((r) => cols.map((c) => esc(r[c])).join(";"))).join("\n");
@@ -394,6 +428,7 @@
   $("btn-atualizar").addEventListener("click", () => entrar(lerSessao()));
   $("btn-sair").addEventListener("click", () => { salvarSessao(""); dados = null; $("senha").value = ""; $("tela-painel").hidden = true; $("acoes-topo").hidden = true; $("tela-login").hidden = false; });
   $("btn-csv").addEventListener("click", baixarCSV);
+  $("filtro-prof").addEventListener("change", (ev) => { filtroProf = ev.target.value; desenharAba(); });
 
   if (DEMO) $("login-dica").textContent = "Modo demonstração: digite qualquer coisa para ver o painel com dados de exemplo.";
   const s = lerSessao();

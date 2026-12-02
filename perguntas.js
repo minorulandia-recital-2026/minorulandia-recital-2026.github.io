@@ -2,6 +2,9 @@
 // Tipos: unica (escolha uma), multipla (várias), nota5 (estrelas 1–5),
 // emoji5 (carinhas 1–5), nps (0–10), texto (resposta longa), curto (resposta curta).
 // Não mude o "id" de uma pergunta depois que as respostas começarem a chegar.
+// Professores (do roteiro do recital). Para incluir ou tirar alguém, edite esta lista.
+var PROFESSORES = ["Felipe", "Gabs", "Milo", "Breno", "Matheus", "Davi", "Jeff", "Tiago", "Isabelly", "João", "Amile", "Minoru", "Outro"];
+
 window.RECITAL = {
   nome: "Recital Minorulândia 2026",
   data: "28/11",
@@ -12,6 +15,7 @@ window.RECITAL = {
       tempo: "3 min",
       perguntas: [
         { id: "ato", tipo: "unica", titulo: "Qual ato você assistiu?", opcoes: ["1º ato · 13h", "2º ato · 17h", "Os dois"], obrig: true },
+        { id: "professor", tipo: "multipla", titulo: "Quem é o professor do seu filho ou filha?", ajuda: "Pode marcar mais de um", opcoes: PROFESSORES, obrig: true },
         { id: "nota_geral", tipo: "nota5", titulo: "Que nota você dá para o recital?", obrig: true },
         { id: "nps", tipo: "nps", titulo: "De 0 a 10, quanto você indicaria a Minorulândia para um amigo?", obrig: true },
         { id: "apresentacao_filho", tipo: "nota5", titulo: "A apresentação do seu filho ou filha", obrig: true },
@@ -32,6 +36,7 @@ window.RECITAL = {
       tempo: "2 min",
       perguntas: [
         { id: "ato", tipo: "unica", titulo: "Em qual ato você tocou?", opcoes: ["1º ato · 13h", "2º ato · 17h", "Nos dois"], obrig: true },
+        { id: "professor", tipo: "multipla", titulo: "Quem é o seu professor?", ajuda: "Pode marcar mais de um", opcoes: PROFESSORES, obrig: true },
         { id: "instrumento", tipo: "multipla", titulo: "Qual instrumento você tocou?", ajuda: "Pode marcar mais de um", opcoes: ["Teclado / Piano", "Bateria", "Guitarra", "Baixo", "Violão", "Voz", "Sax", "Flauta", "Trompete", "Outro"], obrig: true },
         { id: "sentimento", tipo: "emoji5", titulo: "Como você se sentiu tocando no palco?", obrig: true,
           rotulos: ["Muito nervoso", "Nervoso", "Normal", "Feliz", "Arrasei!"], emojis: ["😰", "😬", "🙂", "😄", "🤩"] },
