@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como foi o Recital Minorulândia</title>
+<meta name="description" content="Conte para a gente como foi o Recital Minorulândia 2026.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="no-form">
+<div class="wrap">
+
+  <!-- Início: escolha do formulário -->
+  <section id="inicio">
+    <header class="topo">
+      <img src="logo.jpg" alt="Minorulândia">
+      <div>
+        <div class="t1">Recital 2026</div>
+        <div class="t2">Minorulândia · 28/11</div>
+      </div>
+    </header>
+
+    <div class="capa">
+      <span class="selo" style="justify-self:start">Pesquisa pós-recital</span>
+      <h1>Como foi o recital para você?</h1>
+      <p>Sua opinião ajuda a deixar o próximo palco ainda melhor. Escolha quem você é e responda em poucos minutos.</p>
+    </div>
+
+    <div class="escolhas">
+      <a class="escolha" href="#pais">
+        <span class="ic" aria-hidden="true">👨‍👩‍👧</span>
+        <span><span class="n">Sou pai, mãe ou responsável</span><span class="d" id="d-pais"></span></span>
+        <span class="seta" aria-hidden="true">›</span>
+      </a>
+      <a class="escolha" href="#alunos">
+        <span class="ic" aria-hidden="true">🎸</span>
+        <span><span class="n">Sou aluno e toquei no recital</span><span class="d" id="d-alunos"></span></span>
+        <span class="seta" aria-hidden="true">›</span>
+      </a>
+      <a class="escolha" href="#patrocinadores">
+        <span class="ic" aria-hidden="true">🤝</span>
+        <span><span class="n">Sou patrocinador</span><span class="d" id="d-patrocinadores"></span></span>
+        <span class="seta" aria-hidden="true">›</span>
+      </a>
+    </div>
+
+    <div class="demo" id="aviso-demo" hidden>Modo demonstração: as respostas ficam só neste aparelho até a planilha ser conectada.</div>
+    <p class="rodape">Escola de música Minorulândia</p>
+  </section>
+
+  <!-- Formulário -->
+  <section id="formulario" hidden>
+    <div class="barra-topo">
+      <button class="voltar" type="button" id="btn-voltar">‹ Voltar</button>
+      <div class="progresso" aria-hidden="true"><span id="barra"></span></div>
+    </div>
+    <div class="form-titulo">
+      <span class="selo" style="justify-self:start" id="f-selo"></span>
+      <h1 id="f-titulo"></h1>
+      <p id="f-chamada"></p>
+    </div>
+    <form id="f" novalidate>
+      <div class="isca" aria-hidden="true"><label>Não preencha <input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></label></div>
+      <div class="perguntas" id="perguntas"></div>
+      <div class="enviar">
+        <p class="aviso-erro" id="erro-envio" hidden></p>
+        <button class="btn primario grande" type="submit" id="btn-enviar">Enviar respostas</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Obrigado -->
+  <section id="obrigado" hidden>
+    <div class="obrigado">
+      <div class="ic" aria-hidden="true">✓</div>
+      <h1>Obrigado!</h1>
+      <p id="obrigado-txt">Sua resposta foi enviada para a equipe da Minorulândia.</p>
+      <a class="btn" href="#">Voltar ao início</a>
+    </div>
+  </section>
+
+</div>
+
+<script src="config.js"></script>
+<script src="perguntas.js"></script>
+<script>
+(function () {
+  const R = window.RECITAL;
+  const URL_SCRIPT = (window.CONFIG && window.CONFIG.SCRIPT_URL || "").trim();
+  const DEMO = !URL_SCRIPT;
+  const $ = (id) => document.getElementById(id);
+  const estrelaSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+
+  let atual = null;      // id do formulário aberto
+  let respostas = {};
+
+  Object.keys(R.formularios).forEach((k) => {
+    const f = R.formularios[k];
+    $("d-" + k).textContent = f.chamada + " · " + f.tempo;
+  });
+  if (DEMO) $("aviso-demo").hidden = false;
+
+  function el(tag, attrs, texto) {
+    const e = document.createElement(tag);
+    if (attrs) for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  function marcar(q, valor) {
+    respostas[q.id] = valor;
+    const card = document.querySelector('[data-q="' + q.id + '"]');
+    if (card) { card.classList.remove("erro"); const m = card.querySelector(".msg"); if (m) m.remove(); }
+    progresso();
+  }
+
+  function respondida(q) {
+    const v = respostas[q.id];
+    if (Array.isArray(v)) return v.length > 0;
+    return v !== undefined && v !== null && String(v).trim() !== "";
+  }
+
+  function progresso() {
+    const qs = R.formularios[atual].perguntas;
+    const feitas = qs.filter(respondida).length;
+    $("barra").style.width = Math.round((feitas / qs.length) * 100) + "%";
+  }
+
+  function montarPergunta(q, i) {
+    const card = el("div", { class: "q", "data-q": q.id, role: "group", "aria-labelledby": "t-" + q.id });
+    const t = el("div", { class: "qt", id: "t-" + q.id });
+    t.appendChild(el("span", { class: "qn" }, String(i + 1).padStart(2, "0")));
+    t.appendChild(el("span", null, q.titulo + (q.obrig ? "" : "")));
+    card.appendChild(t);
+    if (q.ajuda) card.appendChild(el("div", { class: "qa" }, q.ajuda));
+
+    if (q.tipo === "unica" || q.tipo === "multipla") {
+      const box = el("div", { class: "chips" });
+      q.opcoes.forEach((op) => {
+        const b = el("button", { type: "button", class: "chip", "aria-pressed": "false" }, op);
+        b.addEventListener("click", () => {
+          if (q.tipo === "unica") {
+            box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+            b.setAttribute("aria-pressed", "true");
+            marcar(q, op);
+          } else {
+            const on = b.getAttribute("aria-pressed") !== "true";
+            b.setAttribute("aria-pressed", String(on));
+            const lista = (respostas[q.id] || []).filter((x) => x !== op);
+            if (on) lista.push(op);
+            marcar(q, lista);
+          }
+        });
+        box.appendChild(b);
+      });
+      card.appendChild(box);
+    } else if (q.tipo === "nota5") {
+      const box = el("div", { class: "estrelas" });
+      const botoes = [];
+      for (let n = 1; n <= 5; n++) {
+        const b = el("button", { type: "button", class: "estrela", "aria-label": n + " de 5", "aria-pressed": "false" });
+        b.innerHTML = estrelaSVG;
+        b.addEventListener("click", () => {
+          botoes.forEach((x, j) => { x.classList.toggle("on", j < n); x.setAttribute("aria-pressed", String(j === n - 1)); });
+          marcar(q, n);
+        });
+        botoes.push(b); box.appendChild(b);
+      }
+      card.appendChild(box);
+      const leg = el("div", { class: "legenda" });
+      leg.appendChild(el("span", null, "Ruim"));
+      leg.appendChild(el("span", null, "Excelente"));
+      leg.style.maxWidth = "254px";
+      card.appendChild(leg);
+    } else if (q.tipo === "nps") {
+      const box = el("div", { class: "nps" });
+      for (let n = 0; n <= 10; n++) {
+        const b = el("button", { type: "button", "aria-pressed": "false", "aria-label": "Nota " + n }, String(n));
+        b.addEventListener("click", () => {
+          box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+          b.setAttribute("aria-pressed", "true");
+          marcar(q, n);
+        });
+        box.appendChild(b);
+      }
+      card.appendChild(box);
+      const leg = el("div", { class: "legenda" });
+      leg.appendChild(el("span", null, "Não indicaria"));
+      leg.appendChild(el("span", null, "Indicaria com certeza"));
+      card.appendChild(leg);
+    } else if (q.tipo === "emoji5") {
+      const box = el("div", { class: "emojis" });
+      q.rotulos.forEach((rot, j) => {
+        const b = el("button", { type: "button", "aria-pressed": "false" });
+        b.appendChild(el("span", { class: "e", "aria-hidden": "true" }, q.emojis[j]));
+        b.appendChild(el("span", { class: "r" }, rot));
+        b.addEventListener("click", () => {
+          box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+          b.setAttribute("aria-pressed", "true");
+          marcar(q, j + 1);
+        });
+        box.appendChild(b);
+      });
+      card.appendChild(box);
+    } else {
+      const campo = q.tipo === "texto"
+        ? el("textarea", { id: "c-" + q.id, rows: "3", maxlength: "1500", placeholder: "Escreva aqui…" })
+        : el("input", { id: "c-" + q.id, type: "text", maxlength: "200" });
+      campo.setAttribute("aria-labelledby", "t-" + q.id);
+      campo.addEventListener("input", () => marcar(q, campo.value));
+      card.appendChild(campo);
+    }
+    return card;
+  }
+
+  function abrir(id) {
+    atual = id;
+    respostas = {};
+    const f = R.formularios[id];
+    $("f-selo").textContent = f.titulo;
+    $("f-titulo").textContent = f.chamada;
+    $("f-chamada").textContent = "Leva uns " + f.tempo + ". As perguntas sem a palavra opcional são obrigatórias.";
+    const box = $("perguntas");
+    box.innerHTML = "";
+    f.perguntas.forEach((q, i) => box.appendChild(montarPergunta(q, i)));
+    $("f").reset();
+    $("erro-envio").hidden = true;
+    $("btn-enviar").disabled = false;
+    $("btn-enviar").textContent = "Enviar respostas";
+    progresso();
+  }
+
+  function mostrar(secao) {
+    ["inicio", "formulario", "obrigado"].forEach((s) => ($(s).hidden = s !== secao));
+    document.body.classList.toggle("no-form", secao !== "formulario");
+    window.scrollTo(0, 0);
+  }
+
+  function rota() {
+    const h = location.hash.replace("#", "");
+    if (R.formularios[h]) { abrir(h); mostrar("formulario"); }
+    else if (h === "obrigado" && atual) { mostrar("obrigado"); }
+    else { mostrar("inicio"); }
+  }
+  window.addEventListener("hashchange", rota);
+  $("btn-voltar").addEventListener("click", () => { location.hash = ""; });
+
+  async function enviar(form, dados) {
+    if (DEMO) {
+      try {
+        const k = "recital-demo-respostas";
+        const lista = JSON.parse(localStorage.getItem(k) || "[]");
+        lista.push({ form, enviado_em: new Date().toISOString(), ...dados });
+        localStorage.setItem(k, JSON.stringify(lista));
+      } catch (e) {}
+      await new Promise((r) => setTimeout(r, 500));
+      return;
+    }
+    const resp = await fetch(URL_SCRIPT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ acao: "enviar", form, respostas: dados, site: $("site").value })
+    });
+    const j = await resp.json();
+    if (!j.ok) throw new Error(j.erro || "Falha ao enviar");
+  }
+
+  $("f").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const qs = R.formularios[atual].perguntas;
+    let primeira = null;
+    qs.forEach((q) => {
+      const card = document.querySelector('[data-q="' + q.id + '"]');
+      const old = card.querySelector(".msg"); if (old) old.remove();
+      card.classList.remove("erro");
+      if (q.obrig && !respondida(q)) {
+        card.classList.add("erro");
+        card.appendChild(el("p", { class: "msg" }, "Responda esta pergunta para enviar."));
+        if (!primeira) primeira = card;
+      }
+    });
+    if (primeira) {
+      primeira.scrollIntoView({ behavior: "smooth", block: "center" });
+      $("erro-envio").textContent = "Faltam respostas obrigatórias. Elas estão marcadas em vermelho.";
+      $("erro-envio").hidden = false;
+      return;
+    }
+    const dados = {};
+    qs.forEach((q) => { if (respondida(q)) dados[q.id] = respostas[q.id]; });
+    const btn = $("btn-enviar");
+    btn.disabled = true; btn.textContent = "Enviando…";
+    $("erro-envio").hidden = true;
+    try {
+      await enviar(atual, dados);
+      $("obrigado-txt").textContent = DEMO
+        ? "Resposta salva neste aparelho (modo demonstração)."
+        : "Sua resposta foi enviada para a equipe da Minorulândia.";
+      location.hash = "obrigado";
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Tentar de novo";
+      $("erro-envio").textContent = "Não conseguimos enviar. Confira sua internet e toque em Tentar de novo.";
+      $("erro-envio").hidden = false;
+    }
+  });
+
+  rota();
+})();
+</script>
+</body>
+</html>

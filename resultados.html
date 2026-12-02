@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resultados do Recital Minorulândia</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .login { max-width: 380px; margin: 64px auto 0; display: grid; gap: 14px; }
+  .login h1 { font-size: 24px; }
+  .login p { margin: 0; color: var(--muted); }
+  .login .erro-login { color: var(--bad); font-size: 14px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0; }
+  .kpi .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kpi .v { font: 700 30px/1.1 var(--font-display); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .s { font-size: 12.5px; color: var(--faint); margin-top: 2px; }
+
+  .abas { display: flex; gap: 6px; margin-top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 5px; overflow-x: auto; }
+  .aba { flex: 1 0 auto; border: 0; background: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+  .aba[aria-selected="true"] { background: var(--brand); color: #fff; }
+  .aba .cnt { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.12); font-variant-numeric: tabular-nums; }
+
+  .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .painel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+  .painel.cheio { grid-column: 1 / -1; }
+  .painel h3 { font: 600 14.5px/1.35 var(--font-body); }
+  .painel .sub { font-size: 12px; color: var(--faint); margin-top: -8px; }
+
+  .media { display: flex; align-items: baseline; gap: 8px; }
+  .media b { font: 700 28px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .media span { color: var(--muted); font-size: 13px; }
+
+  .barras { display: grid; gap: 7px; }
+  .linha { display: grid; grid-template-columns: minmax(70px, 34%) 1fr 64px; align-items: center; gap: 10px; font-size: 13px; }
+  .linha .rot { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linha .trilho { height: 10px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+  .linha .trilho span { display: block; height: 100%; background: var(--brand); border-radius: 6px; }
+  .linha .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .linha .num small { color: var(--faint); }
+
+  .nps-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .nps-score { font: 700 40px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.bom { background: var(--ok-soft); color: var(--ok); }
+  .pill.medio { background: var(--warn-soft); color: var(--warn); }
+  .pill.ruim { background: var(--bad-soft); color: var(--bad); }
+  .empilhada { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface2); }
+  .empilhada span { display: block; height: 100%; }
+  .chave { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .chave i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+  .colunas { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: end; height: 110px; padding-top: 16px; }
+  .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
+  .col .b { width: 100%; border-radius: 4px 4px 2px 2px; min-height: 2px; }
+  .col .qx { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .col .n { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .falas { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .fala { background: var(--surface2); border-radius: 12px; padding: 10px 12px; font-size: 14px; overflow-wrap: anywhere; }
+  .fala .quem { font-size: 11.5px; color: var(--faint); margin-top: 4px; }
+  .vazio { color: var(--faint); font-size: 13px; }
+
+  .barra-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .barra-acoes .info { color: var(--faint); font-size: 12.5px; margin-right: auto; }
+
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grade { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body class="no-form">
+<div class="wrap largo">
+  <header class="topo">
+    <img src="logo.jpg" alt="Minorulândia">
+    <div>
+      <div class="t1">Resultados do recital</div>
+      <div class="t2">Minorulândia · 28/11</div>
+    </div>
+    <div class="acoes" id="acoes-topo" hidden>
+      <button class="btn" type="button" id="btn-atualizar">Atualizar</button>
+      <button class="btn" type="button" id="btn-sair">Sair</button>
+    </div>
+  </header>
+
+  <!-- Senha -->
+  <section id="tela-login">
+    <form class="login" id="form-login">
+      <span class="selo" style="justify-self:start">Área da equipe</span>
+      <h1>Digite a senha para ver as respostas</h1>
+      <p id="login-dica">A senha é a que você cadastrou na planilha do Google.</p>
+      <input type="password" id="senha" autocomplete="current-password" placeholder="Senha" aria-label="Senha">
+      <p class="erro-login" id="erro-login" hidden></p>
+      <button class="btn primario grande" type="submit" id="btn-entrar">Ver resultados</button>
+    </form>
+  </section>
+
+  <!-- Painel -->
+  <section id="tela-painel" hidden>
+    <div class="demo" id="aviso-demo" hidden>Modo demonstração: os números abaixo são dados de exemplo, mais as respostas de teste feitas neste aparelho. Os resultados reais aparecem depois que a planilha for conectada.</div>
+    <div class="kpis" id="kpis"></div>
+    <div class="abas" role="tablist" id="abas"></div>
+    <div class="barra-acoes">
+      <span class="info" id="info-aba"></span>
+      <button class="btn" type="button" id="btn-csv">Baixar planilha (CSV)</button>
+    </div>
+    <div class="grade" id="grade"></div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="perguntas.js"></script>
+<script>
+(function () {
+  const R = window.RECITAL;
+  const URL_SCRIPT = (window.CONFIG && window.CONFIG.SCRIPT_URL || "").trim();
+  const DEMO = !URL_SCRIPT;
+  const $ = (id) => document.getElementById(id);
+  const FORMS = Object.keys(R.formularios);
+  const CORES = { detrator: "var(--bad)", neutro: "var(--warn)", promotor: "var(--ok)" };
+  let dados = null;
+  let abaAtual = "pais";
+
+  function el(tag, attrs, texto) {
+    const e = document.createElement(tag);
+    if (attrs) for (const a in attrs) e.setAttribute(a, attrs[a]);
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  const fmt = (n, d = 1) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const vazio = (v) => v === undefined || v === null || String(v).trim() === "";
+
+  // ---------- Dados ----------
+  function lerSessao() { try { return sessionStorage.getItem("recital-senha") || ""; } catch (e) { return ""; } }
+  function salvarSessao(s) { try { s ? sessionStorage.setItem("recital-senha", s) : sessionStorage.removeItem("recital-senha"); } catch (e) {} }
+
+  async function buscar(senha) {
+    if (DEMO) return exemplo();
+    const resp = await fetch(URL_SCRIPT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ acao: "resultados", senha })
+    });
+    const j = await resp.json();
+    if (!j.ok) { const e = new Error(j.erro || "Erro"); e.senha = /senha/i.test(j.erro || ""); throw e; }
+    return j.dados;
+  }
+
+  // Dados de exemplo (só no modo demonstração)
+  function exemplo() {
+    let s = 7;
+    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    const pesos = (arr) => { const t = arr.reduce((a, b) => a + b, 0); let r = rnd() * t; for (let i = 0; i < arr.length; i++) { r -= arr[i]; if (r <= 0) return i; } return arr.length - 1; };
+    const textos = {
+      pais: { gostou: ["Ver a evolução da banda desde o ano passado", "O som estava ótimo", "Os professores tocando junto com os alunos", "A energia do 2º ato"], melhorar: ["Começar mais no horário", "Mais lugares sentados", "Ter água à venda", "Telão maior"] },
+      alunos: { mais_legal: ["Tocar com a banda toda", "O público cantando junto", "O solo de guitarra"], mudaria: ["Mais ensaios com a banda", "O retorno estava baixo", "Nada!"] },
+      patrocinadores: { contrapartidas: ["Logo na camiseta da equipe", "Stand na entrada", "Posts dedicados no Instagram"], comentarios: ["Evento muito bem organizado", "Público muito engajado"] }
+    };
+    const out = {};
+    const tam = { pais: 42, alunos: 27, patrocinadores: 6 };
+    FORMS.forEach((f) => {
+      out[f] = [];
+      for (let i = 0; i < tam[f]; i++) {
+        const r = { enviado_em: new Date(Date.UTC(2026, 10, 28, 20) + i * 3.6e6 * 1.7).toISOString() };
+        R.formularios[f].perguntas.forEach((q) => {
+          if (q.tipo === "nota5" || q.tipo === "emoji5") r[q.id] = 1 + pesos([1, 2, 5, 14, 20]);
+          else if (q.tipo === "nps") r[q.id] = pesos([1, 0, 0, 1, 1, 2, 3, 6, 9, 10, 14]);
+          else if (q.tipo === "unica") r[q.id] = q.opcoes[pesos(q.opcoes.map((_, j) => Math.max(1, 8 - j * 2)))];
+          else if (q.tipo === "multipla") r[q.id] = q.opcoes.filter((_, j) => rnd() < 0.7 - j * 0.12).join("; ");
+          else if (q.tipo === "texto" && textos[f][q.id] && rnd() < 0.5) r[q.id] = textos[f][q.id][Math.floor(rnd() * textos[f][q.id].length)] + " (exemplo)";
+          else if (q.id === "empresa") r[q.id] = "Empresa exemplo " + (i + 1);
+        });
+        out[f].push(r);
+      }
+    });
+    try {
+      JSON.parse(localStorage.getItem("recital-demo-respostas") || "[]").forEach((r) => {
+        if (!out[r.form]) return;
+        const c = Object.assign({}, r);
+        Object.keys(c).forEach((k) => { if (Array.isArray(c[k])) c[k] = c[k].join("; "); });
+        delete c.form;
+        out[r.form].push(c);
+      });
+    } catch (e) {}
+    return out;
+  }
+
+  // ---------- Cálculos ----------
+  function nps(linhas, id) {
+    const v = linhas.map((r) => r[id]).filter((x) => !vazio(x)).map(Number);
+    const p = v.filter((x) => x >= 9).length, d = v.filter((x) => x <= 6).length, n = v.length - p - d;
+    return { total: v.length, p, d, n, score: v.length ? Math.round(((p - d) / v.length) * 100) : null, dist: [...Array(11)].map((_, i) => v.filter((x) => x === i).length) };
+  }
+  function media(linhas, id) {
+    const v = linhas.map((r) => r[id]).filter((x) => !vazio(x)).map(Number).filter((x) => !isNaN(x));
+    return { total: v.length, media: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, dist: [1, 2, 3, 4, 5].map((n) => v.filter((x) => x === n).length) };
+  }
+  function contagem(linhas, q) {
+    const c = {}; q.opcoes.forEach((o) => (c[o] = 0));
+    let resp = 0;
+    linhas.forEach((r) => {
+      if (vazio(r[q.id])) return;
+      resp++;
+      const vals = q.tipo === "multipla" ? String(r[q.id]).split(";").map((x) => x.trim()).filter(Boolean) : [String(r[q.id])];
+      vals.forEach((v) => (c[v] = (c[v] || 0) + 1));
+    });
+    return { c, resp };
+  }
+
+  // ---------- Desenho ----------
+  function barras(itens, total, cor) {
+    const box = el("div", { class: "barras" });
+    const max = Math.max(1, ...itens.map((i) => i.n));
+    itens.forEach((it) => {
+      const l = el("div", { class: "linha" });
+      const rot = el("span", { class: "rot", title: it.rot }, it.rot);
+      const tr = el("span", { class: "trilho" });
+      const b = el("span"); b.style.width = (it.n / max) * 100 + "%"; if (cor) b.style.background = cor;
+      tr.appendChild(b);
+      const num = el("span", { class: "num" }, String(it.n) + " ");
+      num.appendChild(el("small", null, pct(it.n, total) + "%"));
+      l.append(rot, tr, num);
+      box.appendChild(l);
+    });
+    return box;
+  }
+
+  function painelNota(q, linhas) {
+    const p = el("div", { class: "painel" });
+    p.appendChild(el("h3", null, q.titulo));
+    const m = media(linhas, q.id);
+    const md = el("div", { class: "media" });
+    md.appendChild(el("b", null, m.media == null ? "–" : fmt(m.media)));
+    md.appendChild(el("span", null, "de 5 · " + m.total + " respostas"));
+    p.appendChild(md);
+    const rot = q.tipo === "emoji5" ? q.rotulos.map((r, i) => q.emojis[i] + " " + r) : ["1 ★", "2 ★", "3 ★", "4 ★", "5 ★"];
+    p.appendChild(barras([4, 3, 2, 1, 0].map((i) => ({ rot: rot[i], n: m.dist[i] })), m.total, q.tipo === "nota5" ? "var(--gold)" : null));
+    return p;
+  }
+
+  function painelNPS(q, linhas) {
+    const p = el("div", { class: "painel cheio" });
+    p.appendChild(el("h3", null, q.titulo));
+    const r = nps(linhas, q.id);
+    const topo = el("div", { class: "nps-topo" });
+    topo.appendChild(el("div", { class: "nps-score" }, r.score == null ? "–" : (r.score > 0 ? "+" : "") + r.score));
+    if (r.score != null) {
+      const zona = r.score >= 75 ? ["Zona de excelência", "bom"] : r.score >= 50 ? ["Zona de qualidade", "bom"] : r.score >= 0 ? ["Zona de aperfeiçoamento", "medio"] : ["Zona crítica", "ruim"];
+      topo.appendChild(el("span", { class: "pill " + zona[1] }, zona[0]));
+    }
+    topo.appendChild(el("span", { class: "sub", style: "margin:0" }, "NPS · " + r.total + " respostas"));
+    p.appendChild(topo);
+    const emp = el("div", { class: "empilhada", role: "img", "aria-label": `Detratores ${pct(r.d, r.total)}%, neutros ${pct(r.n, r.total)}%, promotores ${pct(r.p, r.total)}%` });
+    [["d", "detrator"], ["n", "neutro"], ["p", "promotor"]].forEach(([k, c]) => { const s = el("span"); s.style.width = (r.total ? (r[k] / r.total) * 100 : 0) + "%"; s.style.background = CORES[c]; emp.appendChild(s); });
+    p.appendChild(emp);
+    const ch = el("div", { class: "chave" });
+    [["Detratores (0–6)", "detrator", r.d], ["Neutros (7–8)", "neutro", r.n], ["Promotores (9–10)", "promotor", r.p]].forEach(([t, c, n]) => {
+      const s = el("span"); const i = el("i"); i.style.background = CORES[c]; s.appendChild(i); s.appendChild(document.createTextNode(`${t}: ${n} · ${pct(n, r.total)}%`)); ch.appendChild(s);
+    });
+    p.appendChild(ch);
+    const cols = el("div", { class: "colunas" });
+    const max = Math.max(1, ...r.dist);
+    r.dist.forEach((n, i) => {
+      const c = el("div", { class: "col" });
+      c.appendChild(el("span", { class: "n" }, n ? String(n) : ""));
+      const b = el("span", { class: "b" }); b.style.height = Math.max(2, Math.round((n / max) * 64)) + "px"; b.style.background = CORES[i <= 6 ? "detrator" : i <= 8 ? "neutro" : "promotor"];
+      c.appendChild(b);
+      c.appendChild(el("span", { class: "qx" }, String(i)));
+      cols.appendChild(c);
+    });
+    p.appendChild(cols);
+    return p;
+  }
+
+  function painelOpcoes(q, linhas) {
+    const p = el("div", { class: "painel" });
+    p.appendChild(el("h3", null, q.titulo));
+    const { c, resp } = contagem(linhas, q);
+    p.appendChild(el("div", { class: "sub" }, resp + " respostas" + (q.tipo === "multipla" ? " · várias escolhas por pessoa" : "")));
+    let itens = Object.keys(c).map((k) => ({ rot: k, n: c[k] }));
+    if (q.tipo === "multipla" || q.opcoes.length > 5) itens.sort((a, b) => b.n - a.n);
+    p.appendChild(barras(itens, resp));
+    return p;
+  }
+
+  function painelTexto(q, linhas, f) {
+    const p = el("div", { class: "painel cheio" });
+    const lista = linhas.filter((r) => !vazio(r[q.id]));
+    p.appendChild(el("h3", null, q.titulo));
+    p.appendChild(el("div", { class: "sub" }, lista.length + " comentários"));
+    const quemId = f === "patrocinadores" ? "empresa" : "nome";
+    if (!lista.length) { p.appendChild(el("div", { class: "vazio" }, "Ninguém escreveu aqui ainda.")); return p; }
+    const box = el("div", { class: "falas" });
+    lista.slice().reverse().forEach((r) => {
+      const d = el("div", { class: "fala" }, String(r[q.id]));
+      const quem = [r[quemId], r.enviado_em ? new Date(r.enviado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""].filter((x) => !vazio(x)).join(" · ");
+      if (quem) d.appendChild(el("div", { class: "quem" }, quem));
+      box.appendChild(d);
+    });
+    p.appendChild(box);
+    return p;
+  }
+
+  function desenharKPIs() {
+    const box = $("kpis"); box.innerHTML = "";
+    const total = FORMS.reduce((a, f) => a + (dados[f] || []).length, 0);
+    const pais = dados.pais || [];
+    const n = nps(pais, "nps");
+    const ng = media(pais, "nota_geral");
+    const al = dados.alunos || [];
+    const qp = contagem(al, R.formularios.alunos.perguntas.find((q) => q.id === "proximo"));
+    const pt = dados.patrocinadores || [];
+    const rn = contagem(pt, R.formularios.patrocinadores.perguntas.find((q) => q.id === "renovar"));
+    [
+      ["Respostas", String(total), `${pais.length} pais · ${al.length} alunos · ${pt.length} patrocinadores`],
+      ["Nota dos pais", ng.media == null ? "–" : fmt(ng.media) + " ★", "média de 1 a 5"],
+      ["NPS dos pais", n.score == null ? "–" : (n.score > 0 ? "+" : "") + n.score, `${n.p} promotores · ${n.d} detratores`],
+      ["Querem voltar", qp.resp ? pct(qp.c["Sim!"] || 0, qp.resp) + "%" : "–", `alunos · patrocinadores: ${rn.resp ? pct(rn.c["Sim"] || 0, rn.resp) + "%" : "–"} renovam`]
+    ].forEach(([k, v, s]) => {
+      const d = el("div", { class: "kpi" });
+      d.append(el("div", { class: "k" }, k), el("div", { class: "v" }, v), el("div", { class: "s" }, s));
+      box.appendChild(d);
+    });
+  }
+
+  function desenharAbas() {
+    const box = $("abas"); box.innerHTML = "";
+    FORMS.forEach((f) => {
+      const b = el("button", { type: "button", role: "tab", class: "aba", "aria-selected": String(f === abaAtual) });
+      b.appendChild(document.createTextNode(R.formularios[f].titulo));
+      b.appendChild(el("span", { class: "cnt" }, String((dados[f] || []).length)));
+      b.addEventListener("click", () => { abaAtual = f; desenharAbas(); desenharAba(); });
+      box.appendChild(b);
+    });
+  }
+
+  function desenharAba() {
+    const f = abaAtual, linhas = dados[f] || [];
+    const grade = $("grade"); grade.innerHTML = "";
+    const ult = linhas.map((r) => r.enviado_em).filter(Boolean).sort().pop();
+    $("info-aba").textContent = linhas.length + " respostas" + (ult ? " · última em " + new Date(ult).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "");
+    if (!linhas.length) { const p = el("div", { class: "painel cheio" }); p.appendChild(el("div", { class: "vazio" }, "Ainda não chegou nenhuma resposta deste formulário. Envie o link para o público e volte aqui.")); grade.appendChild(p); return; }
+    const qs = R.formularios[f].perguntas;
+    // NPS primeiro, depois notas, depois opções, depois textos
+    const ordem = { nps: 0, nota5: 1, emoji5: 1, unica: 2, multipla: 2, texto: 3 };
+    qs.filter((q) => q.tipo in ordem).sort((a, b) => ordem[a.tipo] - ordem[b.tipo]).forEach((q) => {
+      if (q.tipo === "nps") grade.appendChild(painelNPS(q, linhas));
+      else if (q.tipo === "nota5" || q.tipo === "emoji5") grade.appendChild(painelNota(q, linhas));
+      else if (q.tipo === "texto") grade.appendChild(painelTexto(q, linhas, f));
+      else grade.appendChild(painelOpcoes(q, linhas));
+    });
+  }
+
+  function baixarCSV() {
+    const f = abaAtual, linhas = dados[f] || [];
+    const cols = ["enviado_em"].concat(R.formularios[f].perguntas.map((q) => q.id));
+    const cab = ["Enviado em"].concat(R.formularios[f].perguntas.map((q) => q.titulo));
+    const esc = (v) => { const s = vazio(v) ? "" : String(v); return /[";\n,]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = "﻿" + [cab.map(esc).join(";")].concat(linhas.map((r) => cols.map((c) => esc(r[c])).join(";"))).join("\n");
+    const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: "recital-" + f + ".csv" });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function mostrarPainel() {
+    $("tela-login").hidden = true; $("tela-painel").hidden = false; $("acoes-topo").hidden = false;
+    $("aviso-demo").hidden = !DEMO;
+    desenharKPIs(); desenharAbas(); desenharAba();
+  }
+
+  async function entrar(senha) {
+    const btn = $("btn-entrar");
+    btn.disabled = true; btn.textContent = "Carregando…"; $("erro-login").hidden = true;
+    try {
+      dados = await buscar(senha);
+      salvarSessao(senha);
+      mostrarPainel();
+    } catch (e) {
+      salvarSessao("");
+      $("tela-login").hidden = false; $("tela-painel").hidden = true; $("acoes-topo").hidden = true;
+      $("erro-login").textContent = e.senha ? "Senha incorreta. Confira e tente de novo." : "Não foi possível carregar as respostas. Confira a internet e tente de novo.";
+      $("erro-login").hidden = false;
+    } finally { btn.disabled = false; btn.textContent = "Ver resultados"; }
+  }
+
+  $("form-login").addEventListener("submit", (ev) => { ev.preventDefault(); entrar($("senha").value); });
+  $("btn-atualizar").addEventListener("click", () => entrar(lerSessao()));
+  $("btn-sair").addEventListener("click", () => { salvarSessao(""); dados = null; $("senha").value = ""; $("tela-painel").hidden = true; $("acoes-topo").hidden = true; $("tela-login").hidden = false; });
+  $("btn-csv").addEventListener("click", baixarCSV);
+
+  if (DEMO) $("login-dica").textContent = "Modo demonstração: digite qualquer coisa para ver o painel com dados de exemplo.";
+  const s = lerSessao();
+  if (s) entrar(s);
+})();
+</script>
+</body>
+</html>
