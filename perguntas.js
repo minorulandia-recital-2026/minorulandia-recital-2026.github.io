@@ -7,7 +7,7 @@
 var PROFESSORES = ["Felipe", "Gabs", "Milo", "Breno", "Matheus", "Davi", "Jeff", "Tiago", "Isabelly", "João", "Amile", "Minoru", "Outro"];
 
 var SIM_NAO = ["Sim", "Não"];
-var OPINIAO = "Deixamos este espaço reservado para você dar a sua opinião. Fique em paz: sua resposta ficará segura e não será passada adiante.";
+var OPINIAO = "Este espaço é reservado para críticas e sugestões, com o objetivo de entregarmos sempre o melhor para sua família.";
 
 window.RECITAL = {
   nome: "Recital Minorulândia 2026",
