@@ -32,7 +32,7 @@ window.RECITAL = {
       tempo: "2 min",
       perguntas: [
         { id: "ato", tipo: "unica", titulo: "Em qual ato você tocou?", opcoes: ["1º ato · 13h", "2º ato · 17h", "Nos dois"], obrig: true },
-        { id: "instrumento", tipo: "unica", titulo: "Qual é o seu instrumento?", opcoes: ["Teclado / Piano", "Bateria", "Guitarra", "Baixo", "Violão", "Voz", "Sax", "Flauta", "Trompete", "Outro"], obrig: true },
+        { id: "instrumento", tipo: "multipla", titulo: "Qual instrumento você tocou?", ajuda: "Pode marcar mais de um", opcoes: ["Teclado / Piano", "Bateria", "Guitarra", "Baixo", "Violão", "Voz", "Sax", "Flauta", "Trompete", "Outro"], obrig: true },
         { id: "sentimento", tipo: "emoji5", titulo: "Como você se sentiu tocando no palco?", obrig: true,
           rotulos: ["Muito nervoso", "Nervoso", "Normal", "Feliz", "Arrasei!"], emojis: ["😰", "😬", "🙂", "😄", "🤩"] },
         { id: "ensaios", tipo: "nota5", titulo: "Os ensaios te deixaram preparado?", obrig: true },
